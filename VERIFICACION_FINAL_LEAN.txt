@@ -1,0 +1,72 @@
+================================================================================
+VERIFICACION FINAL EN LEAN 4.36.0 + MATHLIB Y SYMPY 1.14.0
+Teorema #1018 de MILO (clasificacion_g_hasta_125287)
+================================================================================
+
+Fecha local (Honda, Tolima, Colombia): 2026-12-26 19:50:52
+Paquete: 108_Teorema_1018_Clasificacion_G_Hasta_125287
+Fuente oficial en MILO: FORMAL_N3/CierreM0UnoCuatroSupervivientes_8_59.lean (lineas 336-418)
+Seccion: Seccion 8.59 (sector 17 | m_G, k1 = t = 1, F = 289, rama m_0 = 1)
+Entorno: Lean 4.36.0 (v4.36.0) + Mathlib, compilacion en serie
+Configuracion de recursos: LEAN_NUM_THREADS=1, -j 1, LEAN_ACTIVOS: 0
+
+--------------------------------------------------------------------------------
+1. COMPILACION FORMAL EN LEAN 4.36.0 + MATHLIB
+--------------------------------------------------------------------------------
+Archivo 1 (extracto puro): Teorema1018ClasificacionGHasta125287.lean
+  EXIT_CODE_1: 0
+  Axiomas (#print axioms):
+    - CuadradosMagicos3x3.Nivel3.Seccion8_59.clasificacion_g_hasta_125287:
+      [propext, Classical.choice, Quot.sound]
+
+Archivo 2 (objetivo Lake verificado): Teorema1018ClasificacionGHasta125287Verificado.lean
+  EXIT_CODE_2: 0
+  Axiomas (#print axioms):
+    - CuadradosMagicos3x3.Nivel3.Seccion8_59.clasificacion_g_hasta_125287:
+      [propext, Classical.choice, Quot.sound]
+    - MILO.Teorema1018Verificado.identidades_parametricas_y_realizacion_1018:
+      [propext, Quot.sound]
+    - MILO.Teorema1018Verificado.cota_inferior_universal_y_cotas_ramas_1018:
+      [propext, Classical.choice, Quot.sound]
+    - MILO.Teorema1018Verificado.separacion_mod4_y_disjuncion_125283_1018:
+      [propext, Classical.choice, Quot.sound]
+    - MILO.Teorema1018Verificado.doble_representacion_116645_y_umbrales_1018:
+      [propext]
+    - MILO.Teorema1018Verificado.necesidad_hipotesis_y_testigos_1018:
+      [propext, Classical.choice, Quot.sound]
+    - MILO.Teorema1018Verificado.teorema_1018_maestro:
+      [propext, Classical.choice, Quot.sound]
+
+Auditoria de limpieza formal:
+  - Errores de compilacion: 0
+  - Advertencias: 0
+  - sorry: 0
+  - sorryAx: 0
+  - native_decide: 0
+  - Axiomas no estandar: 0
+  - Procesos Lean activos al finalizar: LEAN_ACTIVOS: 0
+
+--------------------------------------------------------------------------------
+2. VERIFICACION SIMBOLICA INDEPENDIENTE EN SYMPY 1.14.0
+--------------------------------------------------------------------------------
+Script: PRUEBAS/verificar_teorema_1018_sympy.py
+Resultado: ALL_OK
+Comprobaciones verificadas en aritmetica exacta:
+  - Identidades pitagoricas exactas para Formula 1 (g1 = 41761 + 2j(j+1)),
+    Formula 2 (g2 = 83521 + 4j^2) y caso excepcional d = 3 (125283, 3, 125280).
+  - Recuento exhaustivo en |g| <= 125287, g impar, 17 not| g, z > 0, u > 0:
+    exactamente 289 soluciones positivas y 288 valores distintos de |g|
+    (192 de Formula 1 + 96 de Formula 2 - 1 solapamiento + 1 excepcional 125283).
+  - Unico solapamiento valido: g = 116645 (j1 = 193, j2 = 91), con doble
+    representacion (116645, 387, 33124) y (116645, 364, 50397).
+  - Separacion exacta modulo 4: Formula 1 y Formula 2 == 1 (mod 4), 125283 == 3 (mod 4).
+  - Testigos de necesidad: (125295, 9, 125268) y (1445, 3, 1156).
+
+--------------------------------------------------------------------------------
+3. ALCANCE HONESTO
+--------------------------------------------------------------------------------
+Certifica incondicionalmente el Teorema #1018 (clasificacion_g_hasta_125287),
+sus cinco motores estructurales y el Teorema Maestro del paquete.
+No cierra por si solo N_* >= 6035200 en el sector 17 | m_G, no cierra globalmente
+Nivel 3 (N3) ni resuelve el problema 9/9 estrictamente positivo para omega(E) >= 4.
+================================================================================

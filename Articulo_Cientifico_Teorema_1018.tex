@@ -1,0 +1,157 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,url}
+
+\setlength{\hoffset}{0cm}
+\setlength{\voffset}{0cm}
+\setlength{\oddsidemargin}{-0.04cm}
+\setlength{\evensidemargin}{-0.04cm}
+\setlength{\textwidth}{16cm}
+\setlength{\topmargin}{-0.04cm}
+\setlength{\headheight}{0cm}
+\setlength{\headsep}{0cm}
+\setlength{\textheight}{24.7cm}
+\setlength{\footskip}{1cm}
+\setlength{\emergencystretch}{3em}
+\def\UrlBreaks{\do\/\do\_\do\.\do\-}
+
+\newcounter{tablacnt}
+\newcommand{\tablacaption}[1]{\stepcounter{tablacnt}\par\medskip\noindent\textbf{Tabla \thetablacnt:} #1\par\medskip}
+
+\begin{document}
+
+\begin{center}
+{\LARGE \textbf{Clasificación pitagórica exacta de $g^2 = 289^2 z^2 + \tilde{u}^2$ hasta $|g| \le 125\,287$ en el sector $17 \mid m_G$ de $N_3$}}\\[0.35em]
+{\large Teorema \#1018 del Índice Maestro de MILO (\path{clasificacion_g_hasta_125287})}\\[0.55em]
+{\normalsize Guillermo Antonio Rojas Avilés}\\
+{\small MILO, Honda, Tolima, Colombia \;|\; \url{https://cuadradosmagicos3x3.com/}}\\
+{\small 26 de diciembre de 2026}
+\end{center}
+
+\begin{abstract}
+En la Sección~8.59 de MILO (\path{FORMAL_N3/CierreM0UnoCuatroSupervivientes_8_59.lean}, líneas 336--418), el Teorema~\#1018 (\path{clasificacion_g_hasta_125287}) clasifica incondicionalmente todas las soluciones enteras $(g, z, \tilde{u})$ de la ecuación pitagórica $g^2 = 289^2 z^2 + \tilde{u}^2$ con $|g| \le 125\,287$, $g$ impar, $17 \nmid g$, $z \neq 0$ y $\tilde{u} \neq 0$, reduciendo el conjunto entero a exactamente tres familias: el valor excepcional no coprimo $|g| = 125\,283 = 3 \cdot 41\,761$, la Fórmula~1 ($|g| = (83\,521 + (2j+1)^2)/2$ para $0 \le j < 204$) y la Fórmula~2 ($|g| = 83\,521 + 4j^2$ para $1 \le j \le 102$). El presente artículo analiza la estructura aritmética completa de esta clasificación y certifica en Lean~4.36.0 + Mathlib cinco motores estructurales: realización paramétrica recíproca, cota inferior universal $41\,761 \le |g|$ y rangos exactos de ambas familias, separación estricta módulo~$4$ ($125\,283 \equiv 3 \pmod 4$ frente a $1 \pmod 4$ en ambas fórmulas), doble representación pitagórica del único solapamiento válido $g = 116\,645$ junto con los umbrales exactos superiores a $125\,287$, y necesidad constructiva de las hipótesis $|g| \le 125\,287$ y $17 \nmid g$, todo corroborado independientemente en SymPy~1.14.0 con recuento exhaustivo exacto de $289$ soluciones positivas y $288$ valores distintos de $|g|$.
+\end{abstract}
+
+\noindent\textbf{Palabras clave:} cuadrado mágico de cuadrados $3 \times 3$, nivel $N_3$, sector $17 \mid m_G$, ecuación pitagórica $g^2 = 17^4 z^2 + \tilde{u}^2$, clasificación paramétrica, verificación formal en Lean~4.
+
+\section{Introducción y alcance del resultado}
+
+El problema del cuadrado mágico $3 \times 3$ de nueve cuadrados perfectos estrictamente positivos ($+z^2 > 0$, $z \in \mathbb{Z}_{>0}$, nueve entradas distintas y primitivas con las ocho sumas mágicas iguales a $3 E^2$) permanece abierto desde el siglo~XVIII~\cite{bremner1999,cain2019,romeyamagishi2021,auelsinger2024}. En el proyecto MILO, una vez cerrados Nivel~1 ($N_1$) y Nivel~2 ($N_2$), la investigación del Nivel~3 ($N_3$) en el sector $17 \mid m_G$ ($k_1 = t = 1$, $F = 289 = 17^2$) reduce la rama $m_0 = 1$ sobre los cuatro supervivientes $N_* \in \{6\,034\,657,\, 6\,034\,937,\, 6\,034\,961,\, 6\,034\,969\}$ a la ecuación pitagórica ponderada por $17^4 = 289^2 = 83\,521$:
+\begin{equation}\label{eq:pit17}
+  g^2 = 289^2 z^2 + \tilde{u}^2 = 83\,521 z^2 + \tilde{u}^2, \qquad g, z, \tilde{u} \in \mathbb{Z}, \quad z \neq 0, \quad \tilde{u} \neq 0,
+\end{equation}
+con $g$ impar, $17 \nmid g$ y cota superior $|g| \le 125\,287$. El Teorema~\#1018 (\path{clasificacion_g_hasta_125287}, líneas 336--418 de \path{FORMAL_N3/CierreM0UnoCuatroSupervivientes_8_59.lean}) establece la clasificación completa de todos los valores admisibles de $|g|$ en este régimen:
+
+\begin{quote}
+\textbf{Teorema \#1018 (\path{clasificacion_g_hasta_125287}).} \emph{Para cualesquiera $g, z, \tilde{u} \in \mathbb{Z}$ tales que $|g| \le 125\,287$, $|g|$ impar, $17 \nmid g$, $z \neq 0$, $\tilde{u} \neq 0$ y $g^2 = 289^2 z^2 + \tilde{u}^2$, se cumple:}
+\begin{align*}
+  |g| = 125\,283 &\;\lor\; \Bigl(\exists j < 204,\; |g| = \frac{83\,521 + (2j + 1)^2}{2}\Bigr) \\
+                 &\;\lor\; \Bigl(\exists j \in [1, 102],\; |g| = 83\,521 + 4j^2\Bigr).
+\end{align*}
+\end{quote}
+
+\medskip
+\noindent\textbf{Delimitación honesta del alcance.} Este artículo certifica incondicionalmente el Teorema~\#1018 (\path{clasificacion_g_hasta_125287}) y sus cinco motores estructurales sobre $\mathbb{Z}$ y $\mathbb{N}$. No cierra por sí solo el régimen $N_* \ge 6\,035\,200$ del sector $17 \mid m_G$, no cierra globalmente Nivel~3 ($N_3$) ni resuelve el problema $9/9$ estrictamente positivo para centros con $\omega(E) \ge 4$.
+
+\section{Factorización $17$-ádica, descenso no coprimo y tres familias}
+
+Sean $g_N = |g|$, $u_N = |\tilde{u}| > 0$ y $z_N = |z| > 0$. La ecuación~\eqref{eq:pit17} se factoriza en $\mathbb{N}$ como
+\[
+  (g_N - u_N)(g_N + u_N) = 17^4 z_N^2 = 83\,521 z_N^2,
+\]
+con $0 < u_N < g_N$. Sea $d = \gcd(g_N, u_N) \ge 1$. Como $g_N$ es impar y $17 \nmid g_N$, el divisor común $d$ es necesariamente impar y coprimo con $17$, luego $d^2 \mid z_N^2$ y $d \mid z_N$. Dividiendo por $d$ se obtiene una solución primitiva $(g_0, u_0, z_0)$ con $\gcd(g_0, u_0) = 1$, $g_0$ impar y $17 \nmid g_0$.
+
+En cualquier solución primitiva, $\gcd(g_0 - u_0, g_0 + u_0) \in \{1, 2\}$, por lo que $17$ no puede dividir simultáneamente a ambos factores; en consecuencia, la potencia entera $17^4 = 83\,521$ divide a $g_0 - u_0$ o a $g_0 + u_0$. Como $g_0 - u_0 < g_0 + u_0 < 2 g_0$, se deduce la cota inferior primitiva universal $83\,521 \le g_0 + u_0 < 2 g_0$, esto es, $g_0 \ge 41\,761$ (alcanzada exactamente en $(41\,761, 41\,760, 1)$).
+
+Esta cota determina de inmediato la estructura completa del caso no coprimo ($d > 1$): puesto que $d \ge 3$ es impar y $d g_0 = g_N \le 125\,287$, si $d \ge 5$ resultaría $g_N \ge 5 \cdot 41\,761 = 208\,805 > 125\,287$, contradicción. Así $d = 3$, lo cual fuerza $g_0 \le \lfloor 125\,287 / 3 \rfloor = 41\,762$; siendo $g_0 \ge 41\,761$ impar, necesariamente $g_0 = 41\,761$ y el único valor no coprimo en todo el intervalo es $g_N = 3 \cdot 41\,761 = 125\,283$.
+
+En el caso primitivo ($d = 1$), la paridad de $u_N$ separa las dos familias paramétricas:
+\begin{itemize}
+  \item \textbf{Fórmula 1 ($u_N$ par):} $g_N \pm u_N$ son impares y coprimos. La condición $g_N + u_N < 250\,574 < 4 \cdot 83\,521$ restringe el cociente a $q \in \{1, 3\}$ (el caso $q = 3$ colapsa a $g_N = 125\,283$). Para $q = 1$ se obtiene $2 g_N = 83\,521 + z_N^2$ con $z_N = 2j + 1 \le 407$, es decir $0 \le j < 204$ y $g_N = 41\,761 + 2j(j+1)$.
+  \item \textbf{Fórmula 2 ($u_N$ impar):} escribiendo $g_N - u_N = 2a$, $g_N + u_N = 2b$ y $z_N = 2 z_0$, resulta $ab = 83\,521 z_0^2$ con $b = 83\,521$, $a = z_0^2$ y $z_0 = 2j$ par ($1 \le j \le 102$), dando $g_N = 83\,521 + 4j^2$.
+\end{itemize}
+
+\begin{center}
+{\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{|l|l|c|c|c|r|}
+\hline
+Rama de \#1018 & Expresión de $|g|$ & Rango de $j$ & $[\min |g|, \max |g|]$ & $|g| \bmod 4$ & Válidos ($17 \nmid g$) \\
+\hline
+Excepcional ($d = 3$) & $125\,283 = 3 \cdot 41\,761$ & único & $[125\,283, 125\,283]$ & $3$ & $1$ \\
+Fórmula 1 ($u_N$ par) & $41\,761 + 2j(j+1)$ & $0 \le j \le 203$ & $[41\,761, 124\,585]$ & $1$ & $192$ \\
+Fórmula 2 ($u_N$ impar) & $83\,521 + 4j^2$ & $1 \le j \le 102$ & $[83\,525, 125\,137]$ & $1$ & $96$ \\
+\hline
+\end{tabular}
+}
+\tablacaption{Resumen exacto de las tres ramas del Teorema~\#1018 (solapamiento único $g = 116\,645$; total $288$ valores distintos de $|g|$ y $289$ soluciones positivas).}
+\end{center}
+
+\section{Motores estructurales, separación módulo $4$ y doble representación}
+
+El objetivo Lake \path{Teorema1018ClasificacionGHasta125287Verificado.lean} importa el extracto puro \path{Teorema1018ClasificacionGHasta125287.lean} y certifica cinco motores estructurales:
+
+\begin{enumerate}
+  \item \textbf{Motor 1 (\path{identidades_parametricas_y_realizacion_1018}):} Certifica el recíproco algebraico exacto para todo $j \in \mathbb{N}$:
+  \begin{align*}
+    \bigl(41\,761 + 2j(j+1)\bigr)^2 &= 289^2 (2j + 1)^2 + \bigl(41\,760 - 2j(j+1)\bigr)^2, \\
+    \bigl(83\,521 + 4j^2\bigr)^2 &= 289^2 (4j)^2 + \bigl(83\,521 - 4j^2\bigr)^2,
+  \end{align*}
+  junto con la realización excepcional $125\,283^2 = 289^2 \cdot 3^2 + 125\,280^2$ y $\gcd(125\,283, 125\,280) = 3$.
+  \item \textbf{Motor 2 (\path{cota_inferior_universal_y_cotas_ramas_1018}):} Certifica la cota inferior universal $41\,761 \le |g|$ para toda solución de~\eqref{eq:pit17} con $|g| \le 125\,287$, así como los rangos exactos $[41\,761, 124\,585]$ (Fórmula~1) y $[83\,525, 125\,137]$ (Fórmula~2).
+  \item \textbf{Motor 3 (\path{separacion_mod4_y_disjuncion_125283_1018}):} Como $j(j+1)$ es siempre par, $2j(j+1) \equiv 0 \pmod 4$, y al ser $41\,761 \equiv 83\,521 \equiv 1 \pmod 4$, tanto Fórmula~1 como Fórmula~2 satisfacen $|g| \equiv 1 \pmod 4$, mientras que $125\,283 \equiv 3 \pmod 4$. Así $125\,283$ es estrictamente disjunto de ambas familias, y bajo la condición $|g| \equiv 1 \pmod 4$ la rama excepcional desaparece automáticamente.
+  \item \textbf{Motor 4 (\path{doble_representacion_116645_y_umbrales_1018}):} Entre los $192$ valores válidos ($17 \nmid g$) de Fórmula~1 y los $96$ de Fórmula~2 existe exactamente un solapamiento, $g = 116\,645$ ($j_1 = 193$ y $j_2 = 91$), que origina la doble representación pitagórica primitiva
+  \[
+    116\,645^2 = 289^2 \cdot 387^2 + 33\,124^2 = 289^2 \cdot 364^2 + 50\,397^2.
+  \]
+  Además certifica que los siguientes valores en cada rama superan inmediatamente la cota $125\,287$: $g_1(204) = 125\,401$, $g_2(103) = 125\,957$ y $3 \cdot g_1(1) = 125\,295$.
+  \item \textbf{Motor 5 (\path{necesidad_hipotesis_y_testigos_1018}):} Prueba la necesidad constructiva de las hipótesis $|g| \le 125\,287$ y $17 \nmid g$ mediante dos testigos explícitos (Tabla~2).
+\end{enumerate}
+
+\begin{center}
+{\footnotesize\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{|l|c|c|c|l|}
+\hline
+Hipótesis & Testigo $(g, z, \tilde{u})$ & Verificación & $|g|$ vs cota & Exclusión de \#1018 \\
+\hline
+$|g| \le 125\,287$ & $(125\,295, 9, 125\,268)$ & Exacta ($d = 3$) & $125\,295 > 125\,287$ & Supera $\max F_1, F_2$; $\neq 125\,283$ \\
+$17 \nmid g$ & $(1\,445, 3, 1\,156)$ & $289 \times (5, 3, 4)$ & $1\,445 < 41\,761$ & Menor que $\min F_1, F_2$ \\
+\hline
+\end{tabular}
+}
+\tablacaption{Testigos constructivos de necesidad de las hipótesis de cota y no divisibilidad por $17$.}
+\end{center}
+
+\section{Verificación formal en Lean 4.36.0 + Mathlib}
+
+La verificación formal se ejecutó en serie (\path{LEAN_NUM_THREADS=1}, \path{-j 1}, \path{LEAN_ACTIVOS: 0}) con Lean~4.36.0 + Mathlib, obteniendo \path{EXIT_CODE_1 = 0} y \path{EXIT_CODE_2 = 0}, con $0$ errores, $0$ advertencias, $0$ \path{sorry}, $0$ \path{sorryAx}, sin \path{native_decide} y exclusivamente axiomas estándar. La verificación independiente en SymPy~1.14.0 (\path{PRUEBAS/verificar_teorema_1018_sympy.py}) devolvió \path{ALL_OK}, confirmando exhaustivamente las $289$ soluciones positivas y los $288$ valores distintos de $|g|$ hasta $125\,287$.
+
+\begin{center}
+{\footnotesize\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{|p{5.2cm}|p{5.2cm}|p{4.4cm}|}
+\hline
+Declaración en Lean 4 & Contenido matemático certificado & Axiomas (\path{#print axioms}) \\
+\hline
+\path{clasificacion_g_hasta_125287} & Teorema~\#1018: clasificación exacta en $3$ ramas hasta $125\,287$ & \path{[propext, Classical.choice, Quot.sound]} \\
+\path{identidades_parametricas_y_realizacion_1018} & Identidades pitagóricas exactas de $F_1$, $F_2$ y $d = 3$ & \path{[propext, Quot.sound]} \\
+\path{cota_inferior_universal_y_cotas_ramas_1018} & Cota universal $41\,761 \le |g|$ y rangos de $F_1, F_2$ & \path{[propext, Classical.choice, Quot.sound]} \\
+\path{separacion_mod4_y_disjuncion_125283_1018} & Separación $\bmod 4$ y refinamiento para $|g| \equiv 1 \pmod 4$ & \path{[propext, Classical.choice, Quot.sound]} \\
+\path{doble_representacion_116645_y_umbrales_1018} & Doble representación de $116\,645$ y umbrales post-$125\,287$ & \path{[propext]} \\
+\path{necesidad_hipotesis_y_testigos_1018} & Testigos de necesidad $(125\,295, 9, 125\,268)$ y $(1\,445, 3, 1\,156)$ & \path{[propext, Classical.choice, Quot.sound]} \\
+\path{teorema_1018_maestro} & Teorema Maestro unificado del paquete \#1018 & \path{[propext, Classical.choice, Quot.sound]} \\
+\hline
+\end{tabular}
+}
+\tablacaption{Correspondencia entre las declaraciones verificadas en Lean~4.36.0 + Mathlib y sus axiomas.}
+\end{center}
+
+\begin{thebibliography}{9}
+\bibitem{bremner1999} A. Bremner, \emph{On squares of squares}, Acta Arithmetica \textbf{88} (1999), 289--297.
+\bibitem{cain2019} T. Cain, \emph{Magic squares of squares}, notas técnicas y resultados de congruencias para cuadrados mágicos $3 \times 3$, 2019.
+\bibitem{romeyamagishi2021} N. Rome y S. Yamagishi, \emph{On the existence of a magic square of squares}, 2021.
+\bibitem{auelsinger2024} A. Auel y M. Singer, \emph{Rational points on varieties of magic squares of squares}, 2024.
+\bibitem{milo_fuente} G. A. Rojas Avilés (MILO), \path{FORMAL_N3/CierreM0UnoCuatroSupervivientes_8_59.lean}, líneas 336--418 (Sección~8.59, Teorema~\#1018 \path{clasificacion_g_hasta_125287}), Honda, Tolima, Colombia, 2026.
+\bibitem{milo_demo} G. A. Rojas Avilés (MILO), \emph{Demostración completa del Teorema \#1018 (\path{clasificacion_g_hasta_125287})}, documento adjunto \path{Demostracion_Completa_Teorema_1018.pdf}, 2026.
+\end{thebibliography}
+
+\end{document}

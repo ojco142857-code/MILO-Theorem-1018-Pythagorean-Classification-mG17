@@ -1,0 +1,25 @@
+=== COMPILACION LEAN 4.36.0 + MATHLIB (EN SERIE, -j 1, LEAN_NUM_THREADS=1) ===
+FECHA: 2026-12-26 19:50:52
+--- Teorema1018ClasificacionGHasta125287.lean ---
+'CuadradosMagicos3x3.Nivel3.Seccion8_59.clasificacion_g_hasta_125287' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+EXIT_CODE_1: 0
+--- Teorema1018ClasificacionGHasta125287Verificado.lean ---
+'CuadradosMagicos3x3.Nivel3.Seccion8_59.clasificacion_g_hasta_125287' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MILO.Teorema1018Verificado.identidades_parametricas_y_realizacion_1018' depends on axioms: [propext, Quot.sound]
+'MILO.Teorema1018Verificado.cota_inferior_universal_y_cotas_ramas_1018' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MILO.Teorema1018Verificado.separacion_mod4_y_disjuncion_125283_1018' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MILO.Teorema1018Verificado.doble_representacion_116645_y_umbrales_1018' depends on axioms: [propext]
+'MILO.Teorema1018Verificado.necesidad_hipotesis_y_testigos_1018' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MILO.Teorema1018Verificado.teorema_1018_maestro' depends on axioms: [propext, Classical.choice, Quot.sound]
+EXIT_CODE_2: 0
+LEAN_ACTIVOS: 0

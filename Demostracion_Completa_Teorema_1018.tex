@@ -1,0 +1,203 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,url}
+
+\setlength{\hoffset}{0cm}
+\setlength{\voffset}{0cm}
+\setlength{\oddsidemargin}{-0.04cm}
+\setlength{\evensidemargin}{-0.04cm}
+\setlength{\textwidth}{16cm}
+\setlength{\topmargin}{-0.04cm}
+\setlength{\headheight}{0cm}
+\setlength{\headsep}{0cm}
+\setlength{\textheight}{24.7cm}
+\setlength{\footskip}{1cm}
+\setlength{\emergencystretch}{3em}
+\def\UrlBreaks{\do\/\do\_\do\.\do\-}
+
+\newcounter{tablacnt}
+\newcommand{\tablacaption}[1]{\stepcounter{tablacnt}\par\medskip\noindent\textbf{Tabla \thetablacnt:} #1\par\medskip}
+
+\begin{document}
+
+\begin{center}
+{\LARGE \textbf{Demostración completa del Teorema \#1018 (\path{clasificacion_g_hasta_125287}): clasificación pitagórica en $17 \mid m_G$}}\\[0.4em]
+{\large Verificación paso a paso en aritmética exacta, SymPy~1.14.0 y Lean~4.36.0 + Mathlib}\\[0.55em]
+{\normalsize Guillermo Antonio Rojas Avilés}\\
+{\small MILO, Honda, Tolima, Colombia \;|\; \url{https://cuadradosmagicos3x3.com/}}\\
+{\small 26 de diciembre de 2026}
+\end{center}
+
+\section{Introducción y alcance del resultado}
+
+Este documento presenta la demostración completa, autocontenida y sin omisiones del \textbf{Teorema~\#1018} del Índice Maestro de MILO (\path{clasificacion_g_hasta_125287}, procedente de \path{FORMAL_N3/CierreM0UnoCuatroSupervivientes_8_59.lean}, Sección~8.59, líneas 336--418). Además, se demuestran los cinco motores estructurales certificados en el objetivo Lake del paquete (\path{Teorema1018ClasificacionGHasta125287Verificado.lean}).
+
+En el programa MILO sobre el cuadrado mágico $3 \times 3$ de nueve cuadrados perfectos estrictamente positivos ($+z^2 > 0$, $z \in \mathbb{Z}_{>0}$, nueve entradas distintas y primitivas con las ocho sumas mágicas iguales a $3 E^2$), el cierre de la rama $m_0 = 1$ del sector $17 \mid m_G$ ($F = 289 = 17^2$) en Nivel~3 ($N_3$) requiere clasificar todas las soluciones enteras de
+\begin{equation}\label{eq:pit_demo}
+  g^2 = 289^2 z^2 + \tilde{u}^2 = 83\,521 z^2 + \tilde{u}^2
+\end{equation}
+con $|g| \le 125\,287$, $|g|$ impar, $17 \nmid g$, $z \neq 0$ y $\tilde{u} \neq 0$.
+
+\noindent\textbf{Enunciado completo del Teorema \#1018 (\path{clasificacion_g_hasta_125287}).}
+\emph{Si $g, z, \tilde{u} \in \mathbb{Z}$ satisfacen $|g| \le 125\,287$, $|g| \bmod 2 = 1$, $17 \nmid g$, $z \neq 0$, $\tilde{u} \neq 0$ y $g^2 = 289^2 z^2 + \tilde{u}^2$, entonces:}
+\[
+  |g| = 125\,283 \;\lor\;
+  \Bigl(\exists j < 204,\; |g| = \frac{83\,521 + (2j + 1)^2}{2}\Bigr) \;\lor\;
+  \Bigl(\exists j \in [1, 102],\; |g| = 83\,521 + 4j^2\Bigr).
+\]
+
+\medskip
+\noindent\textbf{Motores estructurales demostrados:} (1) identidades pitagóricas recíprocas para Fórmula~1, Fórmula~2 y $d = 3$; (2) cota inferior universal $41\,761 \le |g|$ y rangos exactos de cada rama; (3) separación módulo~$4$ que aísla $125\,283$; (4) doble representación pitagórica del único solapamiento válido $g = 116\,645$ y umbrales exactos post-$125\,287$; y (5) testigos constructivos de necesidad de las hipótesis $|g| \le 125\,287$ y $17 \nmid g$.
+
+\medskip
+\noindent\textbf{Delimitación honesta del alcance.} Esta demostración cierra incondicionalmente el Teorema~\#1018 y sus cinco motores sobre $\mathbb{Z}$ y $\mathbb{N}$. No cierra por sí sola el rango $N_* \ge 6\,035\,200$ en $17 \mid m_G$, no cierra globalmente Nivel~3 ($N_3$) ni resuelve el problema $9/9$ estrictamente positivo para $\omega(E) \ge 4$.
+
+\section{Paso 1: Reducción a naturales y cota primitiva universal $g_0 \ge 41\,761$}
+
+Definamos $g_N = |g|$, $u_N = |\tilde{u}|$ y $z_N = |z|$ en $\mathbb{N}$. Como $z \neq 0$ y $\tilde{u} \neq 0$, tenemos $z_N \ge 1$ y $u_N \ge 1$. De~\eqref{eq:pit_demo} se sigue $g_N^2 = 83\,521 z_N^2 + u_N^2$, de modo que $u_N^2 < g_N^2$, es decir $u_N < g_N$, y obtenemos la factorización fundamental en $\mathbb{N}$:
+\begin{equation}\label{eq:fac_demo}
+  (g_N - u_N)(g_N + u_N) = 17^4 z_N^2 = 83\,521 z_N^2.
+\end{equation}
+
+\noindent\textbf{Lema 1 (\path{cota_primitiva_41761}).} \emph{Si $\gcd(g_0, u_0) = 1$, $g_0$ es impar, $17 \nmid g_0$, $z_0 > 0$, $u_0 > 0$ y $g_0^2 = 83\,521 z_0^2 + u_0^2$, entonces $g_0 \ge 41\,761$.}
+
+\medskip
+\noindent\emph{Demostración.} Sea $m = \gcd(g_0 - u_0, g_0 + u_0)$. Como $m$ divide a la suma $(g_0 - u_0) + (g_0 + u_0) = 2 g_0$ y a la diferencia $(g_0 + u_0) - (g_0 - u_0) = 2 u_0$, se sigue $m \mid \gcd(2 g_0, 2 u_0) = 2 \gcd(g_0, u_0) = 2$, por lo que $m \in \{1, 2\}$. En particular, el primo $17$ no puede dividir simultáneamente a $g_0 - u_0$ y a $g_0 + u_0$. Como $17^4 \mid (g_0 - u_0)(g_0 + u_0)$, la coprimalidad con $17$ de uno de los dos factores obliga a que $83\,521 = 17^4$ divida enteramente al otro:
+\[
+  83\,521 \mid (g_0 - u_0) \quad \lor \quad 83\,521 \mid (g_0 + u_0).
+\]
+En el primer caso, $83\,521 \le g_0 - u_0 < g_0$, luego $g_0 > 83\,521 > 41\,761$. En el segundo caso, $83\,521 \le g_0 + u_0 < 2 g_0$, lo que da $2 g_0 \ge 83\,522$ y por tanto $g_0 \ge 41\,761$. $\square$
+
+\section{Paso 2: Clasificación de la rama no coprima ($d > 1 \implies |g| = 125\,283$)}
+
+Sea $d = \gcd(g_N, u_N) \ge 1$ y supongamos $d > 1$. Como $d \mid g_N$ y $g_N$ es impar con $17 \nmid g_N$, necesariamente $d$ es impar ($d \ge 3$) y $17 \nmid d$, luego $\gcd(d^2, 83\,521) = 1$. De $d^2 \mid (g_N^2 - u_N^2) = 83\,521 z_N^2$ se deduce $d^2 \mid z_N^2$, y por unicidad de factorización en $\mathbb{N}$ resulta $d \mid z_N$.
+
+Escribamos $g_N = d g_0$, $u_N = d u_0$ y $z_N = d z_0$. Entonces $g_0$ es impar, $17 \nmid g_0$, $z_0 > 0$, $u_0 > 0$, $\gcd(g_0, u_0) = 1$ y $g_0^2 = 83\,521 z_0^2 + u_0^2$. Por el Lema~1 tenemos $g_0 \ge 41\,761$.
+\begin{itemize}
+  \item Si $d \ge 5$, entonces $g_N = d g_0 \ge 5 \cdot 41\,761 = 208\,805 > 125\,287$, contradicción.
+  \item Luego $d = 3$, de donde $3 g_0 = g_N \le 125\,287 \implies g_0 \le 41\,762$.
+  \item Al ser $g_0 \ge 41\,761$ e impar, la única posibilidad es $g_0 = 41\,761$, obteniéndose $g_N = 3 \cdot 41\,761 = 125\,283$.
+\end{itemize}
+
+\section{Paso 3: Clasificación de la rama primitiva ($d = 1$)}
+
+Supongamos ahora $\gcd(g_N, u_N) = 1$. Por el argumento del Paso~1, $83\,521 \mid (g_N + u_N)$ o $83\,521 \mid (g_N - u_N)$. Distinguimos según la paridad de $u_N$:
+
+\medskip
+\noindent\textbf{Caso 3A: $u_N$ par (Fórmula 1 y colapso en $125\,283$).}
+Tanto $g_N + u_N$ como $g_N - u_N$ son impares.
+\begin{itemize}
+  \item \emph{Subcaso $g_N + u_N = 83\,521 q$:} Como $g_N + u_N$ es impar y $g_N + u_N < 2 g_N \le 250\,574 < 4 \cdot 83\,521 = 334\,084$, necesariamente $q \in \{1, 3\}$.
+    \begin{itemize}
+      \item Si $q = 1$, sustituyendo $g_N + u_N = 83\,521$ en~\eqref{eq:fac_demo} resulta $g_N - u_N = z_N^2$, luego $2 g_N = 83\,521 + z_N^2$. Como $2 g_N$ es par y $83\,521$ impar, $z_N$ es impar; además $z_N \ge 409 \implies 83\,521 + z_N^2 \ge 250\,802 > 2 \cdot 125\,287$, luego $z_N = 2j + 1 \le 407$, esto es $j < 204$ y $g_N = (83\,521 + (2j+1)^2)/2$.
+      \item Si $q = 3$, de~\eqref{eq:fac_demo} resulta $3(g_N - u_N) = z_N^2$, luego $3 \mid z_N$; escribiendo $z_N = 3k$ ($k \ge 1$) se obtiene $g_N - u_N = 3k^2$ y $2 g_N = 3(83\,521 + k^2) \le 250\,574$. Si $k \ge 2$, $3(83\,521 + 4) = 250\,575 > 250\,574$, contradicción; luego $k = 1$ y $g_N = 125\,283$.
+    \end{itemize}
+  \item \emph{Subcaso $g_N - u_N = 83\,521 q$:} Como $g_N - u_N < g_N \le 125\,287 < 2 \cdot 83\,521$, necesariamente $q = 1$, $g_N + u_N = z_N^2$, $2 g_N = 83\,521 + z_N^2$ con $z_N = 2j + 1 \le 407$, lo que produce nuevamente la Fórmula~1 con $j < 204$.
+\end{itemize}
+
+\medskip
+\noindent\textbf{Caso 3B: $u_N$ impar (Fórmula 2).}
+Tanto $g_N - u_N = 2a$ como $g_N + u_N = 2b$ son pares positivos, con $g_N = a + b$ y $4ab = 83\,521 z_N^2$. De aquí $z_N = 2 z_0$ es par ($z_0 \ge 1$) y $ab = 83\,521 z_0^2$. Como $\gcd(83\,521, 2) = 1$, $83\,521$ divide a $b$ o a $a$. Si $83\,521 \mid a$, entonces $b > a \ge 83\,521$ y $g_N = a + b > 167\,042 > 125\,287$, imposible. Luego $b = 83\,521 q$ con $b < g_N \le 125\,287 < 2 \cdot 83\,521$, forzando $q = 1$, $b = 83\,521$ y $a = z_0^2$. Así $g_N = 83\,521 + z_0^2$; como $g_N$ y $83\,521$ son ambos impares, $z_0 = 2j$ es par ($j \ge 1$) y $g_N = 83\,521 + 4j^2$. Finalmente, $j \ge 103 \implies g_N \ge 83\,521 + 4 \cdot 10\,609 = 125\,957 > 125\,287$, luego $1 \le j \le 102$. Esto completa la demostración del Teorema~\#1018.
+
+\section{Paso 4: Motores estructurales 1 a 5 y recuento exhaustivo}
+
+\noindent\textbf{Motor 1 (Realización paramétrica).}
+Para todo $j \in \mathbb{N}$, $83\,521 + (2j+1)^2 = 83\,522 + 4j^2 + 4j = 2(41\,761 + 2j(j+1))$, y desarrollando los cuadrados en $\mathbb{Z}$ se verifican las identidades exactas:
+\begin{align*}
+  (41\,761 + 2j(j+1))^2 - (41\,760 - 2j(j+1))^2 &= 83\,521 \cdot (1 + 4j(j+1)) = 289^2 (2j+1)^2, \\
+  (83\,521 + 4j^2)^2 - (83\,521 - 4j^2)^2 &= 16 \cdot 83\,521 j^2 = 289^2 (4j)^2,
+\end{align*}
+más la identidad excepcional $125\,283^2 - 125\,280^2 = 3 \cdot 250\,563 = 9 \cdot 83\,521 = 289^2 \cdot 3^2$ con $\gcd(125\,283, 125\,280) = 3$.
+
+\medskip
+\noindent\textbf{Motores 2 y 3 (Cotas y separación módulo 4).}
+En Fórmula~1 ($0 \le j \le 203$), $1 \le (2j+1)^2 \le 407^2 = 165\,649$, dando $41\,761 \le g_1(j) \le 124\,585$; en Fórmula~2 ($1 \le j \le 102$), $1 \le j^2 \le 10\,404$, dando $83\,525 \le g_2(j) \le 125\,137$. Por tanto toda solución de~\eqref{eq:pit_demo} con $|g| \le 125\,287$ satisface $41\,761 \le |g|$. Además, $j(j+1)$ es siempre par, luego $g_1(j) = 41\,761 + 2j(j+1) \equiv 1 \pmod 4$ y $g_2(j) = 83\,521 + 4j^2 \equiv 1 \pmod 4$, mientras que $125\,283 = 4 \cdot 31\,320 + 3 \equiv 3 \pmod 4$.
+
+\medskip
+\noindent\textbf{Motores 4 y 5 (Solapamiento $116\,645$, umbrales y necesidad).}
+Evaluando $j_1 = 193$ en Fórmula~1 y $j_2 = 91$ en Fórmula~2 se obtiene el mismo valor $g = 116\,645$:
+\[
+  \frac{83\,521 + 387^2}{2} = \frac{233\,290}{2} = 116\,645 = 83\,521 + 4 \cdot 91^2,
+\]
+con las dos representaciones pitagóricas distintas $(116\,645, 387, 33\,124)$ y $(116\,645, 364, 50\,397)$. Más allá del umbral $125\,287$, los primeros valores de cada rama son $g_1(204) = 125\,401$, $g_2(103) = 125\,957$ y $3 \cdot 41\,765 = 125\,295$. Finalmente, los testigos $(125\,295, 9, 125\,268)$ (que incumple solo $|g| \le 125\,287$) y $(1\,445, 3, 1\,156) = 289 \cdot (5, 3, 4)$ (que incumple solo $17 \nmid g$) prueban la necesidad de ambas hipótesis.
+
+El barrido exacto en SymPy~1.14.0 (\path{PRUEBAS/verificar_teorema_1018_sympy.py}) sobre todos los impares $g \le 125\,287$ con $17 \nmid g$ confirma la Tabla~1: exactamente $289 = 17^2$ soluciones positivas y $288$ valores distintos de $|g|$. La divisibilidad por $17$ dentro de ambas familias paramétricas se explica algebraicamente de manera elemental:
+\begin{itemize}
+  \item En Fórmula~1, $2 g_1(j) = 17^4 + (2j + 1)^2 \equiv (2j + 1)^2 \pmod{17}$, de modo que $17 \mid g_1(j) \iff 17 \mid (2j + 1) \iff j \equiv 8 \pmod{17}$. En $0 \le j \le 203$ hay exactamente $204 / 17 = 12$ índices múltiplos ($j = 8 + 17t$ para $0 \le t \le 11$), dejando $204 - 12 = 192$ valores coprimos con $17$. En particular, el caso degenerado $\tilde{u} = 0$ ($2j + 1 = 289$, $j = 144 = 8 + 17 \cdot 8$) queda excluido automáticamente por $17 \nmid g$.
+  \item En Fórmula~2, $g_2(j) = 17^4 + 4j^2 \equiv 4j^2 \pmod{17}$, de modo que $17 \mid g_2(j) \iff 17 \mid j$. En $1 \le j \le 102$ hay exactamente $102 / 17 = 6$ índices múltiplos ($j \in \{17, 34, 51, 68, 85, 102\}$), dejando $102 - 6 = 96$ valores coprimos con $17$.
+  \item En la intersección $F_1 \cap F_2$, la igualdad $41\,761 + 2j_1(j_1 + 1) = 83\,521 + 4j_2^2$ tiene exactamente dos soluciones en los rangos de \#1018: $(j_1, j_2) = (161, 51)$ con $g = 93\,925 = 17^2 \cdot 325$ (excluido por $17 \mid g$) y $(j_1, j_2) = (193, 91)$ con $g = 116\,645$ (único solapamiento válido).
+\end{itemize}
+
+\begin{center}
+{\footnotesize\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{|l|r|r|r|}
+\hline
+Categoría en $|g| \le 125\,287$, $g$ impar, $17 \nmid g$ & Valores totales & Múltiplos de $17$ & Válidos ($17 \nmid g$) \\
+\hline
+Fórmula 1 ($0 \le j \le 203$) & $204$ & $12$ & $192$ \\
+Fórmula 2 ($1 \le j \le 102$) & $102$ & $6$ & $96$ \\
+Intersección $F_1 \cap F_2$ ($\{93\,925, 116\,645\}$) & $2$ & $1$ & $1$ \\
+Rama excepcional ($|g| = 125\,283$) & $1$ & $0$ & $1$ \\
+\hline
+Total valores distintos de $|g|$ / soluciones positivas & $305$ & $17$ & $288$ / $289$ \\
+\hline
+\end{tabular}
+}
+\tablacaption{Recuento exacto de valores de $|g|$ y soluciones positivas verificado en SymPy~1.14.0.}
+\end{center}
+
+\begin{center}
+{\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{|l|c|c|c|l|}
+\hline
+Punto notable & $(g, z, \tilde{u})$ & Rama / índice & $g \bmod 4$ & Papel estructural \\
+\hline
+Mínimo global & $(41\,761, 1, 41\,760)$ & $F_1$, $j = 0$ & $1$ & Cota inferior universal \\
+Mínimo $F_2$ & $(83\,525, 4, 83\,517)$ & $F_2$, $j = 1$ & $1$ & Inicio de Fórmula 2 \\
+Solapamiento $F_1$ & $(116\,645, 387, 33\,124)$ & $F_1$, $j = 193$ & $1$ & Primera rep. de $116\,645$ \\
+Solapamiento $F_2$ & $(116\,645, 364, 50\,397)$ & $F_2$, $j = 91$ & $1$ & Segunda rep. de $116\,645$ \\
+Máximo $F_1$ & $(124\,585, 407, 41\,064)$ & $F_1$, $j = 203$ & $1$ & Cota superior de $F_1$ \\
+Máximo $F_2$ & $(125\,137, 408, 41\,905)$ & $F_2$, $j = 102$ & $1$ & Cota superior de $F_2$ \\
+Excepcional $d=3$ & $(125\,283, 3, 125\,280)$ & $3 \cdot F_1(0)$ & $3$ & Única rama no coprima \\
+Post-umbral $d=3$ & $(125\,295, 9, 125\,268)$ & $3 \cdot F_1(1)$ & $3$ & Testigo de necesidad (cota) \\
+\hline
+\end{tabular}
+}
+\tablacaption{Puntos extremos, solapamiento doble y testigos de frontera de la ecuación~\eqref{eq:pit_demo}.}
+\end{center}
+
+\medskip
+\noindent\textbf{Observación sobre la exclusividad de la rama no coprima.}
+En el Caso~3A con $q = 3$ y $k = 1$, las ecuaciones $g_N + u_N = 3 \cdot 83\,521 = 250\,563$ y $g_N - u_N = 3$ producen $g_N = 125\,283 = 3 \cdot 41\,761$ y $u_N = 125\,280 = 3 \cdot 41\,760$, de modo que $3 \mid \gcd(g_N, u_N)$, lo cual contradice la hipótesis de primitividad $\gcd(g_N, u_N) = 1$. En consecuencia, el valor excepcional $|g| = 125\,283$ no admite ninguna realización primitiva y proviene \emph{exclusivamente} del reescalado $d = 3$ de la solución mínima $(41\,761, 1, 41\,760)$ de Fórmula~1. Análogamente, el siguiente valor no coprimo con $d = 3$ es el reescalado de la segunda solución de Fórmula~1 ($j = 1$, $g_1(1) = 41\,765$, $z_1(1) = 3$, $u_1(1) = 41\,756$), a saber $(125\,295, 9, 125\,268)$, que excede la cota $125\,287$ en exactamente $8$ unidades y sirve como testigo constructivo óptimo en el Motor~5.
+
+\section{Paso 5: Correspondencia formal en Lean 4.36.0 y alcance honesto}
+
+Todos los pasos anteriores están certificados en Lean~4.36.0 + Mathlib en compilación en serie (\path{LEAN_NUM_THREADS=1}, \path{-j 1}, \path{LEAN_ACTIVOS: 0}):
+\begin{itemize}
+  \item Extracto puro \path{Teorema1018ClasificacionGHasta125287.lean} (de \path{FORMAL_N3/CierreM0UnoCuatroSupervivientes_8_59.lean}): certifica \path{clasificacion_g_hasta_125287} (\path{EXIT_CODE_1 = 0}).
+  \item Objetivo Lake \path{Teorema1018ClasificacionGHasta125287Verificado.lean}: certifica los cinco motores estructurales y \path{teorema_1018_maestro} (\path{EXIT_CODE_2 = 0}).
+\end{itemize}
+
+\begin{center}
+{\footnotesize\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{|p{6.2cm}|p{2.0cm}|p{6.6cm}|}
+\hline
+Declaración en Lean 4 & Paso & Axiomas reportados por \path{#print axioms} \\
+\hline
+\path{clasificacion_g_hasta_125287} & Pasos 1--3 & \path{[propext, Classical.choice, Quot.sound]} \\
+\path{identidades_parametricas_y_realizacion_1018} & Paso 4 & \path{[propext, Quot.sound]} \\
+\path{cota_inferior_universal_y_cotas_ramas_1018} & Paso 4 & \path{[propext, Classical.choice, Quot.sound]} \\
+\path{separacion_mod4_y_disjuncion_125283_1018} & Paso 4 & \path{[propext, Classical.choice, Quot.sound]} \\
+\path{doble_representacion_116645_y_umbrales_1018} & Paso 4 & \path{[propext]} \\
+\path{necesidad_hipotesis_y_testigos_1018} & Paso 4 & \path{[propext, Classical.choice, Quot.sound]} \\
+\path{teorema_1018_maestro} & Pasos 1--4 & \path{[propext, Classical.choice, Quot.sound]} \\
+\hline
+\end{tabular}
+}
+\tablacaption{Auditoría formal de declaraciones y axiomas del paquete del Teorema~\#1018 ($0$ \path{sorry}, $0$ \path{sorryAx}, sin \path{native_decide}).}
+\end{center}
+
+\noindent\textbf{Cierre explícito de alcance.} Quedan certificados incondicionalmente el Teorema~\#1018 (\path{clasificacion_g_hasta_125287}), sus identidades paramétricas recíprocas, la cota inferior $41\,761$, la separación módulo~$4$ de $125\,283$, la doble representación de $116\,645$ y la necesidad constructiva de las hipótesis. El cierre del régimen $N_* \ge 6\,035\,200$ en $17 \mid m_G$, del Nivel~3 ($N_3$) global y del problema $9/9$ estrictamente positivo para $\omega(E) \ge 4$ permanece fuera del alcance de este teorema individual.
+
+\end{document}
